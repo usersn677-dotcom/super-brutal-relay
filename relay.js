@@ -9,7 +9,7 @@ const MAX_PLAYERS = 8;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sem letras que se confundem (I, O, 0, 1)
 const MAX_MSG_PER_SEC = 80;
 
-const MAPS = ['guerra', 'escola'];   // mapas aceitos (o jogo escolhe qual usar)
+const MAPS = ['guerra', 'escola', 'metro'];   // mapas aceitos (o jogo escolhe qual usar)
 const rooms = new Map(); // código -> { players: Map(id -> { ws, name }) }
 
 const server = http.createServer((req, res) => {
