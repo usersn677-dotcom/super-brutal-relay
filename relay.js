@@ -13,7 +13,13 @@ const MAPS = ['guerra', 'escola', 'metro'];   // mapas aceitos (o jogo escolhe q
 const rooms = new Map(); // código -> { players: Map(id -> { ws, name }) }
 
 const server = http.createServer((req, res) => {
-  res.writeHead(200, { 'Content-Type': 'text/plain' });
+  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+  if (req.url === '/status') {   // diagnóstico: abra no navegador (só contagens, sem códigos de sala)
+    let players = 0;
+    for (const r of rooms.values()) players += r.players.size;
+    res.end(`Super Brutal relay: ok\nsalas: ${rooms.size}\njogadores em salas: ${players}\nconexões abertas: ${wss.clients.size}\n`);
+    return;
+  }
   res.end('Super Brutal relay: ok\n');
 });
 const wss = new WebSocketServer({ server, maxPayload: 4096 });
@@ -53,6 +59,7 @@ function leave(ws) {
 }
 
 wss.on('connection', (ws) => {
+  console.log('conexão aberta (' + wss.clients.size + ' no total)');
   ws.isAlive = true;
   ws.roomCode = null;
   ws.pid = 0;
@@ -74,10 +81,12 @@ wss.on('connection', (ws) => {
       ws.roomCode = code;
       ws.pid = 1;
       room.players.set(1, { ws, name: cleanName(m.name) });
+      console.log('sala criada', code, room.map);
       send(ws, { t: 'room', code, id: 1, map: room.map, players: playersOf(room) });
     } else if (m.t === 'join' && !ws.roomCode) {
       const code = String(m.code || '').toUpperCase();
       const room = rooms.get(code);
+      console.log('entrar', code, room ? 'ok' : 'sala não encontrada');
       if (!room) return send(ws, { t: 'error', msg: 'Sala não encontrada.' });
       if (room.players.size >= MAX_PLAYERS) return send(ws, { t: 'error', msg: 'Sala cheia (máximo 8).' });
       let id = 1;
