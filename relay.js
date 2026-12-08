@@ -9,6 +9,7 @@ const MAX_PLAYERS = 8;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sem letras que se confundem (I, O, 0, 1)
 const MAX_MSG_PER_SEC = 80;
 
+const MAPS = ['guerra', 'escola'];   // mapas aceitos (o jogo escolhe qual usar)
 const rooms = new Map(); // código -> { players: Map(id -> { ws, name }) }
 
 const server = http.createServer((req, res) => {
@@ -68,12 +69,12 @@ wss.on('connection', (ws) => {
 
     if (m.t === 'create' && !ws.roomCode) {
       const code = newCode();
-      const room = { players: new Map() };
+      const room = { players: new Map(), map: MAPS.includes(m.map) ? m.map : MAPS[0] };
       rooms.set(code, room);
       ws.roomCode = code;
       ws.pid = 1;
       room.players.set(1, { ws, name: cleanName(m.name) });
-      send(ws, { t: 'room', code, id: 1, players: playersOf(room) });
+      send(ws, { t: 'room', code, id: 1, map: room.map, players: playersOf(room) });
     } else if (m.t === 'join' && !ws.roomCode) {
       const code = String(m.code || '').toUpperCase();
       const room = rooms.get(code);
@@ -85,7 +86,7 @@ wss.on('connection', (ws) => {
       ws.pid = id;
       const name = cleanName(m.name);
       room.players.set(id, { ws, name });
-      send(ws, { t: 'room', code, id, players: playersOf(room) });
+      send(ws, { t: 'room', code, id, map: room.map, players: playersOf(room) });
       broadcast(room, { t: 'peer_join', id, name }, id);
     } else if (m.t === 's' && ws.roomCode) {
       const room = rooms.get(ws.roomCode);
