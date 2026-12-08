@@ -1,0 +1,9 @@
+{
+  "name": "super-brutal-relay",
+  "version": "1.0.0",
+  "description": "Servidor relay do multiplayer (salas por código, até 8 jogadores)",
+  "main": "relay.js",
+  "scripts": { "start": "node relay.js" },
+  "dependencies": { "ws": "^8.18.0" },
+  "engines": { "node": ">=18" }
+}
